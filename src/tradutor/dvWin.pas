@@ -1014,12 +1014,16 @@ begin
     if sapiPresente then
         begin
             while sintFalando do waitMessage;
-            if not keypressed then
+            if keypressed then exit;
+            sapiFala (s);
+{$ifdef WIN64}
+            sapiPresente := sapiDisponivel;
+            if sapiPresente then
+{$endif}
                 begin
-                    sapiFala (s);
                     falandoSapi := true;
+                    exit;
                 end;
-            exit;
         end;
 
     ultLetra := ' ';

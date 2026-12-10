@@ -2,4 +2,6 @@
 *.o
 *.ppu
 *.bat
+!build-sapi32.bat
 *.rsj
+/build/sapi32/

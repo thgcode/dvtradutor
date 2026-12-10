@@ -918,9 +918,12 @@ end;
 
 procedure SpeakerSound (Hz: Word);
 {mhz = the frequency of the pc speaker}
+{$ifdef CPU386}
 var
    count    : word;
+{$endif}
 begin
+{$ifdef CPU386}
     if (GetVersion shr 31) = 0 then exit;    // windows NT não tem bip
     count := 1193280 div hz;
     asm
@@ -933,17 +936,20 @@ begin
         mov al,3
         out $61,al
     end;
+{$endif}
 end;
 
 {speaker version of nosound }
 procedure speakerNosound;
 {turn off the pc speaker}
 begin
+{$ifdef CPU386}
     if (GetVersion shr 31) = 0 then exit;    // windows NT não tem bip
     asm
         mov al,0
         out $61,al
     end;
+{$endif}
 end;
 
 { put data on the clipboard (data must be null terminated) }
@@ -1614,7 +1620,7 @@ end;
 function CrtWinProc(Window: HWnd; Message: UINT;
                     WParam: WPARAM; LParam: LPARAM): LRESULT;
 var
-    resultx: longint;
+    resultx: LRESULT;
     brlKey1, brlKey2: char;
 const
     ESQ = 75;
@@ -1963,7 +1969,7 @@ begin
     SetWindowText(CrtWindow, InactiveTitle);
     EnableMenuItem(GetSystemMenu(CrtWindow, False), sc_Close, mf_Enabled);
     CheckBreak := False;
-    SetWindowLong(crtWindow, GWL_WNDPROC, Longint(@DefWindowProc));
+    SetWindowLongPtr(crtWindow, GWLP_WNDPROC, PtrInt(@DefWindowProc));
   end;
 end;
 
@@ -1984,7 +1990,7 @@ begin
                 ReleaseDC(crtWindow, DC);
             end;
 
-        SetWindowLong(crtWindow, GWL_WNDPROC, Longint(@DefWindowProc));
+        SetWindowLongPtr(crtWindow, GWLP_WNDPROC, PtrInt(@DefWindowProc));
         DestroyWindow(CrtWindow);
         Created := false;
      end;
