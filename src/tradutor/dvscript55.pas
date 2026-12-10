@@ -184,7 +184,7 @@ uses dvwin, dvcrt, windows, classes, synacode,
      dateutils,
      {$ENDIF}
      dvmacro, dvexec, winsock, dvinet, dvmsaa, dvform, dvjpeg, dvcomm,
-     pngImage, jpeg;
+     dvimage;
 
 const
     VERSAO_DVSCRIPT = '5.5b';
@@ -295,7 +295,7 @@ var
     dirInfo: TSearchRec;
     atribBusca: word;
 
-    BMPGlobal: TBitmap;
+    BMPGlobal: TScriptImage;
 
 type
     TPilha = class(TList)
@@ -5023,10 +5023,16 @@ end;
 function processaSprites (lido: string): boolean;
 
 var x, y: integer;
-    PNG: TPNGObject;
-    JPG: TJpegImage;
-    BMPLocal: TBitmap;
     nomeArq: string;
+
+    function imagemSuportada(const caminho: string): boolean;
+    var
+        ext: string;
+    begin
+        ext := UpperCase(ExtractFileExt(caminho));
+        Result := (ext = '.BMP') or (ext = '.JPG') or
+                  (ext = '.JPEG') or (ext = '.PNG')
+    end;
 
 begin
     processaSprites := false;
@@ -5043,32 +5049,11 @@ begin
             else
                 nomeArq := '';
 
-    	    if BMPGlobal <> NIL then
-                BMPGlobal.Free;
-            BMPGlobal := TBitmap.Create;
-
-            if (ansiUpperCase (copy (nomeArq, length (nomeArq)-3, 4)) = '.JPG') or
-               (ansiUpperCase (copy (nomeArq, length (nomeArq)-5, 5)) = '.JPEG') then
-                begin
-                    JPG := TJPEGImage.Create;
-                    JPG.LoadFromFile(nomeArq);
-                    BMPGlobal.Assign(JPG);
-                    JPG.Free;
-                end
-            else
-            if upperCase (copy (nomeArq, length(nomeArq)-3, 4)) = '.PNG' then
-                begin
-                    PNG := TPNGObject.Create;
-                    PNG.LoadFromFile(nomeArq);
-                    BMPGlobal.assign(PNG);
-                    PNG.free;
-                end
-            else
-            if upperCase (copy (nomeArq, length (nomeArq)-3, 4)) = '.BMP' then
-                BMPGlobal.LoadFromFile(nomeArq)
-            else
+            if (nomeArq <> '') and not imagemSuportada(nomeArq) then exit;
+            BMPGlobal.Free;
+            BMPGlobal := TScriptImage.Create;
             if nomeArq <> '' then
-                exit;
+                BMPGlobal.LoadFromFile(nomeArq);
         end
     else
 
@@ -5083,32 +5068,8 @@ begin
             if BMPGlobal = NIL then exit;
             if not fileExists(nomeArq) then exit;
 
-            if (upperCase (copy (nomeArq, length (nomeArq)-3, 4)) = '.JPG') or
-               (upperCase (copy (nomeArq, length (nomeArq)-5, 5)) = '.JPEG') then
-                begin
-                    JPG := TJPEGImage.Create;
-                    JPG.LoadFromFile(nomeArq);
-                    BMPGlobal.Canvas.Draw(x, y, JPG);
-                    JPG.Free;
-                   end
-            else
-            if upperCase (copy (nomeArq, length(nomeArq)-3, 4)) = '.PNG' then
-                begin
-                    PNG := TPNGObject.Create;
-                    PNG.LoadFromFile(nomeArq);
-                    BMPGlobal.Canvas.Draw(x, y, PNG);
-                    PNG.free;
-                end
-            else
-            if upperCase (copy (nomeArq, length (nomeArq)-3, 4)) = '.BMP' then
-                begin
-                    BMPLocal := TBitMap.Create;
-                    BMPLocal.LoadFromFile (nomeArq);
-                    BMPGlobal.Canvas.Draw(x, y, BMPLocal);
-                    BMPLocal.free;
-                end
-            else
-                exit;
+            if not imagemSuportada(nomeArq) then exit;
+            BMPGlobal.DrawFile(x, y, nomeArq);
         end
     else
 
@@ -5118,29 +5079,8 @@ begin
             if not extraiValor (lido, nomeArq)  then exit;
             if lido <> '' then exit;
 
-            if (upperCase (copy (nomeArq, length (nomeArq)-3, 4)) = '.JPG') or
-               (upperCase (copy (nomeArq, length (nomeArq)-5, 5)) = '.JPEG') then
-                begin
-                    JPG := TJPEGImage.Create;
-                    JPG.Assign(BMPGlobal);
-                    JPG.SaveToFile(nomeArq);
-                    JPG.Free;
-                end
-            else
-            if upperCase (copy (nomeArq, length(nomeArq)-3, 4)) = '.PNG' then
-                begin
-                    PNG := TPNGObject.Create;
-                    PNG.Assign(BMPGlobal);
-                    PNG.SaveToFile(nomeArq);
-                    PNG.Free;
-                end
-            else
-            if upperCase (copy (nomeArq, length (nomeArq)-3, 4)) = '.BMP' then
-                begin
-                    BMPGlobal.SaveToFile(nomeArq);
-                end
-            else
-                exit;
+            if (BMPGlobal = NIL) or not imagemSuportada(nomeArq) then exit;
+            BMPGlobal.SaveToFile(nomeArq);
         end
     else
 

@@ -5,14 +5,20 @@
 unit dvjpeg;
 
 interface
-uses
-  Classes, SysUtils, FPImage, FPReadJPEG, FPWriteBMP;
 
 procedure CopyJpegToBmp(const FJpegFile, FBmpFile: string);
 
 implementation
 
+uses
+  {$IFDEF FPC}
+  Classes, SysUtils, FPImage, FPReadJPEG, FPWriteBMP;
+  {$ELSE}
+  Vcl.Graphics, Vcl.Imaging.jpeg;
+  {$ENDIF}
+
 procedure CopyJpegToBmp(const FJpegFile, FBmpFile: string);
+{$IFDEF FPC}
 var
   Reader: TFPReaderJPEG;
   Writer: TFPWriterBMP;
@@ -43,5 +49,25 @@ begin
     FSOut.Free;
   end;
 end;
+{$ELSE}
+var
+  Jpeg: TJPEGImage;
+  Bitmap: TBitmap;
+begin
+  Jpeg := TJPEGImage.Create;
+  try
+    Jpeg.LoadFromFile(FJpegFile);
+    Bitmap := TBitmap.Create;
+    try
+      Bitmap.Assign(Jpeg);
+      Bitmap.SaveToFile(FBmpFile);
+    finally
+      Bitmap.Free;
+    end;
+  finally
+    Jpeg.Free;
+  end;
+end;
+{$ENDIF}
 
 end.
